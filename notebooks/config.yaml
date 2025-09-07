@@ -1,12 +1,11 @@
 session:
-  frame_skip: 1               # detect every frame; best for boxes + blink timing
   min_hits: 2
   similarity_threshold: 0.76
   margin: 0.05
 
 model:
   name: buffalo_l
-  ctx_id: -1                  # keep -1 unless you truly have GPU providers in logs
+  ctx_id: -1   # set 0 if you have GPU + onnxruntime-gpu
 
 paths:
   enrolled_dir: data/enrolled
@@ -19,37 +18,43 @@ faiss:
   nlist: 64
 
 camera:
-  device_index: 0             # <-- make sure this is NOT blank
-  width: 1920
-  height: 1080
+  device_index: 0
+  width: 1280
+  height: 720
+  fps: 30   # 30 or 60 if your webcam supports it
 
 detection:
-  det_size: [1280, 1280]      # bigger input → better small/distant faces
-  upscale: 2.0                # run detector on 2× upscaled copy (handled inside code)
-  det_thresh: 0.30            # permissive → draws boxes on weaker faces
+  det_size: [960, 960]   # lighter than 1280 for CPU
+  upscale: 1.25          # cheaper than 2.0
+  det_thresh: 0.30
+
+detector:
+  interval_ms: 150       # detector runs ~6-7 FPS; increase to 200–250 if still heavy
 
 small_face_rescue:
-  enabled: true
-  min_face_px: 32             # trigger rescue very early
+  enabled: false         # OFF for speed; turn on later if needed
+  min_face_px: 32
   pad_ratio: 0.70
   upscale_factor: 2.0
   max_factor: 3.0
-  target_face_px: 150         # ensure ~150px face crop before embedding/liveness
+  target_face_px: 150
 
 liveness:
   enabled: true
-  min_sharpness: 65
-  min_motion_px_var: 3.5
-  min_flow_mag: 0.45
-  min_face_px: 72
-  pad_ratio: 0.60
-
   blink:
     enabled: true
-    require_blink: true       # set false to make blink optional
-    window_s: 8.0
-    min_blinks: 1
-    ear_thresh: 0.21          # if MediaPipe available
-    ear_frames: 2
-    use_mediapipe: auto       # auto | on | off
-    patch_var_ratio: 0.18     # fallback threshold relative to ROI sharpness
+    require_blink: true        # must be true, or a match alone will pass the gate
+    window_s: 8.0              # time window for counting blinks
+    min_blinks: 2              # raise to 2 to defeat printed/phone photos
+    ear_thresh: 0.18           # typical close EAR; adjust 0.17–0.22 per camera
+    ear_frames: 3              # frames eyes must stay closed to count as closed
+    patch_var_ratio: 0.12      # fallback close ratio
+    ear_open_margin: 0.05      # hysteresis for EAR open threshold
+    var_open_margin: 0.06      # hysteresis for fallback ratio open threshold
+    min_face_sharp: 50.0       # ↑ from 40 to ignore blurry/flat screens
+    motion_guard: true            # ignore closures during strong ROI motion (photo shake)
+    max_global_flow: 2.8          # px/frame; tighten to 2.4 if needed
+    lockout_after_shake_s: 0.6    # seconds to suspend counting after a detected shake
+    photometric_guard: true       # ignore closures on big uniform brightness jumps
+    max_brightness_jump: 0.14     # 0..1 (mean abs diff / 255 across ROI)
+    
