@@ -5,7 +5,7 @@ session:
 
 model:
   name: buffalo_l
-  ctx_id: -1   # set 0 if you have GPU + onnxruntime-gpu
+  ctx_id: -1
 
 paths:
   enrolled_dir: data/enrolled
@@ -18,21 +18,21 @@ faiss:
   nlist: 64
 
 camera:
-  device_index: 0
+  device_index: 1
   width: 1280
   height: 720
-  fps: 30   # 30 or 60 if your webcam supports it
+  fps: 30
 
 detection:
-  det_size: [960, 960]   # lighter than 1280 for CPU
-  upscale: 1.25          # cheaper than 2.0
+  det_size: [960, 960]
+  upscale: 1.25
   det_thresh: 0.30
 
 detector:
-  interval_ms: 150       # detector runs ~6-7 FPS; increase to 200–250 if still heavy
+  interval_ms: 150
 
 small_face_rescue:
-  enabled: false         # OFF for speed; turn on later if needed
+  enabled: false
   min_face_px: 32
   pad_ratio: 0.70
   upscale_factor: 2.0
@@ -41,20 +41,28 @@ small_face_rescue:
 
 liveness:
   enabled: true
+
   blink:
     enabled: true
-    require_blink: true        # must be true, or a match alone will pass the gate
-    window_s: 8.0              # time window for counting blinks
-    min_blinks: 2              # raise to 2 to defeat printed/phone photos
-    ear_thresh: 0.18           # typical close EAR; adjust 0.17–0.22 per camera
-    ear_frames: 3              # frames eyes must stay closed to count as closed
-    patch_var_ratio: 0.12      # fallback close ratio
-    ear_open_margin: 0.05      # hysteresis for EAR open threshold
-    var_open_margin: 0.06      # hysteresis for fallback ratio open threshold
-    min_face_sharp: 50.0       # ↑ from 40 to ignore blurry/flat screens
-    motion_guard: true            # ignore closures during strong ROI motion (photo shake)
-    max_global_flow: 2.8          # px/frame; tighten to 2.4 if needed
-    lockout_after_shake_s: 0.6    # seconds to suspend counting after a detected shake
-    photometric_guard: true       # ignore closures on big uniform brightness jumps
-    max_brightness_jump: 0.14     # 0..1 (mean abs diff / 255 across ROI)
-    
+    require_blink: true
+    window_s: 8.0
+    min_blinks: 2
+    ear_thresh: 0.18
+    ear_frames: 3
+    patch_var_ratio: 0.12
+    ear_open_margin: 0.05
+    var_open_margin: 0.06
+    min_face_sharp: 62.0
+    motion_guard: true
+    max_global_flow: 2.0
+    lockout_after_shake_s: 1.0
+    photometric_guard: true
+    max_brightness_jump: 0.14
+
+  metrics:
+    enabled: true
+    composite_threshold: 0.80
+    require_temporal: true
+    weights: [0.25, 0.25, 0.30, 0.20]   # EAR/variance/depth/rPPG
+    rppg_min_len_s: 6.0
+    rppg_min_snr: 0.30
