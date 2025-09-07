@@ -1,0 +1,42 @@
+session:
+  frame_skip: 10
+  min_hits: 2
+  similarity_threshold: 0.75
+model:
+  name: buffalo_l
+  ctx_id: -1
+paths:
+  enrolled_dir: data/enrolled
+  embeddings: runtime/embeddings.npy
+  index: runtime/index.json
+  sessions_dir: runtime/sessions
+faiss:
+  enabled: false
+  nlist: 64
+
+camera:
+  device_index: 0
+  width: 1280
+  height: 720
+
+detection:
+  upscale: 2.2         # 1.0 disables; 1.5–2.0 helps when faces are far
+  det_size: [1280, 1280] # larger detector input helps pick up small faces
+
+small_face_rescue:
+  enabled: true
+  min_face_px: 48         # try to rescue anything ≥48 px
+  pad_ratio: 0.70
+  upscale_factor: 2.0     # this is the floor; we’ll auto-compute bigger if needed
+  max_factor: 3.0         # clamp to prevent silly zoom
+  target_face_px: 130
+
+liveness:
+  enabled: true
+  min_time_between_hits_s: 10
+  
+  min_face_px: 72         # lower the raw bbox requirement for liveness gates
+  pad_ratio: 0.60         # pad more around the face for stable sharpness/flow
+  min_sharpness: 65
+  min_motion_px_var: 3.5
+  min_flow_mag: 0.45

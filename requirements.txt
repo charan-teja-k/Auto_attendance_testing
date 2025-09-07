@@ -1,0 +1,12 @@
+jupyter
+numpy
+pandas
+pillow
+tqdm
+matplotlib
+pyyaml
+opencv-python
+insightface
+onnxruntime
+faiss-cpu
+flask
