@@ -18,7 +18,7 @@ faiss:
   nlist: 64
 
 camera:
-  device_index: 1
+  device_index: 0
   width: 1280
   height: 720
   fps: 30
@@ -48,21 +48,21 @@ liveness:
     window_s: 8.0
     min_blinks: 2
     ear_thresh: 0.18
-    ear_frames: 3
+    ear_frames: 2
     patch_var_ratio: 0.12
     ear_open_margin: 0.05
     var_open_margin: 0.06
     min_face_sharp: 62.0
-    motion_guard: true
+    motion_guard: false
     max_global_flow: 2.0
     lockout_after_shake_s: 1.0
     photometric_guard: true
     max_brightness_jump: 0.14
 
   metrics:
-    enabled: true
-    composite_threshold: 0.80
+    enabled: false
+    composite_threshold: 0.70
     require_temporal: true
     weights: [0.25, 0.25, 0.30, 0.20]   # EAR/variance/depth/rPPG
-    rppg_min_len_s: 6.0
-    rppg_min_snr: 0.30
+    rppg_min_len_s: 3.0
+    rppg_min_snr: 0.10
